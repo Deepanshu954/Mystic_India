@@ -1,9 +1,9 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { AuthProvider } from "./context/AuthContext";
 import { useScrollToTop } from "./hooks/useScrollToTop";
 import Index from "./pages/Index";
@@ -26,11 +26,11 @@ import { ChatbotProvider } from "@/components/chatbot/ChatbotProvider";
 // ScrollToTop component to ensure each page starts at the top
 const ScrollToTop = () => {
   const { pathname } = useLocation();
-  
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
-  
+
   return null;
 };
 
@@ -48,6 +48,11 @@ const App = () => {
         <AuthProvider>
           <TooltipProvider>
             <ChatbotProvider>
+              <Helmet>
+                <title>Mystic India - Explore the Heritage</title>
+                <meta name="description" content="Discover the rich culture, cuisine, and history of India. Plan your journey through the mystical lands of India." />
+                <meta name="keywords" content="India, Travel, Culture, Heritage, Cuisine, Tourism, Journey Planner" />
+              </Helmet>
               <Toaster />
               <Sonner />
               <BrowserRouter>

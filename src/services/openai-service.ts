@@ -1,8 +1,8 @@
 
 import { OpenAIConfig } from '@/components/chatbot/types';
 
-// Default API key (you'll replace this later)
-const DEFAULT_API_KEY = "sk-placeholder-key-replace-with-real-key-later";
+// Default API key from environment variables
+const DEFAULT_API_KEY = import.meta.env.VITE_OPENAI_API_KEY || "";
 
 export class OpenAIService {
   private apiKey: string;
@@ -19,7 +19,7 @@ export class OpenAIService {
     this.maxTokens = config?.maxTokens || 150;
   }
 
-  async generateResponse(prompt: string, conversationHistory: {role: string, content: string}[] = []): Promise<string> {
+  async generateResponse(prompt: string, conversationHistory: { role: string, content: string }[] = []): Promise<string> {
     try {
       const headers = {
         "Content-Type": "application/json",
