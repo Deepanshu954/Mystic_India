@@ -4,7 +4,7 @@ Mystic India is not just a web application—it’s a captivating cultural odyss
 
 Discover hidden gems through virtual tours, savor local delicacies, engage with indigenous arts, and celebrate India’s unmatched diversity, all in one seamless experience.
 
-## 🌐  [Live Demo](https://mystic-india.vercel.app/)
+## 🌐  [Live Demo](https://mystic-india.netlify.app/)
 
 ## ✨ Features
 
@@ -62,7 +62,7 @@ Mystic_India/
 ```
 
 
-## Contact Information
+## Contact Information:
 - Name: Deepanshu Chauhan
 - Enrollment Number: E23CSEU1617
 - Email: deepanshu95488@gmail.com
