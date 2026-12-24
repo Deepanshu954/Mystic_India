@@ -64,11 +64,11 @@ flowchart LR
 | `src/components` | Sections, trip planner, chat window and basic controls |
 | `src/data` | States, art forms, festivals, heritage sites, journeys |
 | `src/lib` | Accounts, trip planning, chat, contact |
-| `netlify/functions` | The chat function |
+| `netlify/functions`, `api` | The chat function, for Netlify and for Vercel |
 
 ## Deploy
 
-The site runs on Netlify with the settings in [`netlify.toml`](netlify.toml). Set `GEMINI_API_KEY` in the site's environment variables to turn the chat on.
+The site runs on Netlify ([`netlify.toml`](netlify.toml)) and on Vercel ([`vercel.json`](vercel.json)). Set `GEMINI_API_KEY` in the environment variables of each to turn the chat on.
 
 ## Credits
 
