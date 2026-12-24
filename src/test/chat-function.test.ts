@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import handler from './chat';
+import handler from '../../netlify/functions/chat';
 
 const gemini = vi.fn();
 const ask = (body: unknown, method = 'POST') =>
