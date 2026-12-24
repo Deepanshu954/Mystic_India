@@ -1,83 +1,25 @@
-
 import React, { useState } from 'react';
 import ScrollReveal from '../ui/ScrollReveal';
-import { Send, Mail, Phone, MapPin } from 'lucide-react';
-import { emailService, ContactFormData } from '@/lib/emailService';
-import { useToast } from '@/hooks/use-toast';
+import { Send, Mail, MapPin } from 'lucide-react';
+import { CONTACT_EMAIL, mailtoLink, type ContactMessage } from '@/lib/contact';
 import { stateData } from '@/data/stateData';
 
 const Contact: React.FC = () => {
-  const [formState, setFormState] = useState<ContactFormData>({
+  const [formState, setFormState] = useState<ContactMessage>({
     name: '',
     email: '',
     destination: '',
     message: '',
   });
 
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const { toast } = useToast();
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormState((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    
-    try {
-      // Validate form
-      if (!formState.name || !formState.email || !formState.message) {
-        toast({
-          title: "Missing Information",
-          description: "Please fill in all the required fields.",
-          variant: "destructive"
-        });
-        setLoading(false);
-        return;
-      }
-      
-      // Send the form data using our service
-      const result = await emailService.sendContactForm(formState);
-      
-      if (result.success) {
-        setSuccess(true);
-        toast({
-          title: "Message Sent!",
-          description: "Your message has been sent successfully to our team. We'll get back to you soon!",
-        });
-        
-        // Reset form
-        setFormState({
-          name: '',
-          email: '',
-          destination: '',
-          message: '',
-        });
-        
-        // Reset success message after 5 seconds
-        setTimeout(() => {
-          setSuccess(false);
-        }, 5000);
-      } else {
-        toast({
-          title: "Error",
-          description: result.message,
-          variant: "destructive"
-        });
-      }
-    } catch (error) {
-      console.error("Error submitting form:", error);
-      toast({
-        title: "Error",
-        description: "An unexpected error occurred. Please try again.",
-        variant: "destructive"
-      });
-    } finally {
-      setLoading(false);
-    }
+    window.location.href = mailtoLink(formState);
   };
 
   // Group states by region for better organization in the dropdown
@@ -120,7 +62,7 @@ const Contact: React.FC = () => {
               </h3>
               <p className="text-foreground/70 mb-8 leading-relaxed">
                 Whether you're dreaming of a cultural tour, a spiritual retreat, an adventure expedition, 
-                or a luxurious getaway, our travel experts will craft the perfect journey tailored to your preferences.
+                or a luxurious getaway, write to us with your questions and ideas.
               </p>
               
               <div className="space-y-6">
@@ -140,17 +82,7 @@ const Contact: React.FC = () => {
                   </div>
                   <div>
                     <h4 className="font-medium mb-1">Email Us</h4>
-                    <p className="text-foreground/70">adhirajpundir783@gmail.com</p>
-                  </div>
-                </div>
-                
-                <div className="flex items-start">
-                  <div className="w-12 h-12 rounded-full bg-spice-50 flex items-center justify-center mr-4 shrink-0">
-                    <Phone className="text-spice-500" size={20} />
-                  </div>
-                  <div>
-                    <h4 className="font-medium mb-1">Call Us</h4>
-                    <p className="text-foreground/70">+91 63961 44121</p>
+                    <a href={`mailto:${CONTACT_EMAIL}`} className="text-foreground/70 hover:underline">{CONTACT_EMAIL}</a>
                   </div>
                 </div>
               </div>
@@ -160,17 +92,6 @@ const Contact: React.FC = () => {
           {/* Contact Form */}
           <ScrollReveal animation="fade-in-left">
             <div className="glass-panel rounded-xl p-8">
-              {success ? (
-                <div className="text-center py-8">
-                  <div className="w-16 h-16 rounded-full bg-spice-50 flex items-center justify-center mx-auto mb-4">
-                    <Send className="text-spice-500" size={24} />
-                  </div>
-                  <h4 className="text-xl font-medium mb-2">Message Sent!</h4>
-                  <p className="text-foreground/70">
-                    Thank you for reaching out. We'll get back to you shortly to help plan your journey.
-                  </p>
-                </div>
-              ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
                     <label htmlFor="name" className="block text-sm font-medium mb-2">
@@ -219,7 +140,7 @@ const Contact: React.FC = () => {
                       {regions.map(region => (
                         <optgroup key={region} label={region}>
                           {statesByRegion[region].map(state => (
-                            <option key={state.id} value={state.id}>
+                            <option key={state.id} value={state.name}>
                               {state.name}
                             </option>
                           ))}
@@ -238,32 +159,16 @@ const Contact: React.FC = () => {
                       value={formState.message}
                       onChange={handleChange}
                       rows={4}
+                      required
                       className="w-full px-4 py-3 rounded-md border border-mystic-200 focus:border-spice-400 focus:ring focus:ring-spice-100 transition-colors text-black"
                       placeholder="Tell us about your travel preferences"
                     ></textarea>
                   </div>
                   
-                  <button
-                    type="submit"
-                    className="w-full btn-primary flex items-center justify-center"
-                    disabled={loading}
-                  >
-                    {loading ? (
-                      <span className="flex items-center">
-                        <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                        Sending...
-                      </span>
-                    ) : (
-                      <span className="flex items-center">
-                        Send Message <Send size={16} className="ml-2" />
-                      </span>
-                    )}
+                  <button type="submit" className="w-full btn-primary flex items-center justify-center">
+                    Open in your mail app <Send size={16} className="ml-2" />
                   </button>
                 </form>
-              )}
             </div>
           </ScrollReveal>
         </div>

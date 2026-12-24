@@ -1,29 +1,25 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
-import { AuthProvider } from "./context/AuthContext";
-import { useScrollToTop } from "./hooks/useScrollToTop";
-import Index from "./pages/Index";
-import StateDetail from "./pages/StateDetail";
-import Admin from "./pages/Admin";
-import NotFound from "./pages/NotFound";
-import AllStates from "./pages/AllStates";
-import Cuisine from "./pages/Cuisine";
-import Culture from "./pages/Culture";
-import Login from "./pages/Login";
-import SignUp from "./pages/SignUp";
-import Profile from "./pages/Profile";
-import AccountSettings from "./pages/AccountSettings";
-import JourneyDetail from "./pages/JourneyDetail";
-import JourneyPlanner from "./pages/JourneyPlanner";
-import { useEffect } from "react";
-import { ThemeProvider } from "./components/theme/ThemeProvider";
-import { ChatbotProvider } from "@/components/chatbot/ChatbotProvider";
+import { lazy, Suspense, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { ChatbotProvider } from '@/components/chatbot/ChatbotProvider';
+import { ThemeProvider } from '@/components/theme/ThemeProvider';
+import { Toaster } from '@/components/ui/toaster';
+import { AuthProvider } from '@/context/AuthContext';
+import Index from '@/pages/Index';
 
-// ScrollToTop component to ensure each page starts at the top
+// The home page is in the first download. Every other page loads when it is opened.
+const AllStates = lazy(() => import('@/pages/AllStates'));
+const StateDetail = lazy(() => import('@/pages/StateDetail'));
+const Cuisine = lazy(() => import('@/pages/Cuisine'));
+const Culture = lazy(() => import('@/pages/Culture'));
+const JourneyDetail = lazy(() => import('@/pages/JourneyDetail'));
+const JourneyPlanner = lazy(() => import('@/pages/JourneyPlanner'));
+const Login = lazy(() => import('@/pages/Login'));
+const SignUp = lazy(() => import('@/pages/SignUp'));
+const Profile = lazy(() => import('@/pages/Profile'));
+const AccountSettings = lazy(() => import('@/pages/AccountSettings'));
+const NotFound = lazy(() => import('@/pages/NotFound'));
+
 const ScrollToTop = () => {
   const { pathname } = useLocation();
 
@@ -34,52 +30,43 @@ const ScrollToTop = () => {
   return null;
 };
 
-const queryClient = new QueryClient();
+const PageLoading = () => (
+  <div className="min-h-screen flex items-center justify-center" role="status">
+    <span className="h-10 w-10 rounded-full border-4 border-indigo-500 border-t-transparent animate-spin" />
+    <span className="sr-only">Loading</span>
+  </div>
+);
 
-const App = () => {
-  // Set document title
-  useEffect(() => {
-    document.title = "Mystic India - Journey Through India's Rich Heritage";
-  }, []);
-
-  return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <AuthProvider>
-          <TooltipProvider>
-            <ChatbotProvider>
-              <Helmet>
-                <title>Mystic India - Explore the Heritage</title>
-                <meta name="description" content="Discover the rich culture, cuisine, and history of India. Plan your journey through the mystical lands of India." />
-                <meta name="keywords" content="India, Travel, Culture, Heritage, Cuisine, Tourism, Journey Planner" />
-              </Helmet>
-              <Toaster />
-              <Sonner />
-              <BrowserRouter>
-                <ScrollToTop />
-                <Routes>
-                  <Route path="/" element={<Index />} />
-                  <Route path="/states" element={<AllStates />} />
-                  <Route path="/state/:stateId" element={<StateDetail />} />
-                  <Route path="/cuisine" element={<Cuisine />} />
-                  <Route path="/culture" element={<Culture />} />
-                  <Route path="/journey/:journeyId" element={<JourneyDetail />} />
-                  <Route path="/journey-planner" element={<JourneyPlanner />} />
-                  <Route path="/login" element={<Login />} />
-                  <Route path="/signup" element={<SignUp />} />
-                  <Route path="/profile" element={<Profile />} />
-                  <Route path="/account-settings" element={<AccountSettings />} />
-                  <Route path="/admin" element={<Admin />} />
-                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </BrowserRouter>
-            </ChatbotProvider>
-          </TooltipProvider>
-        </AuthProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
-  );
-};
+const App = () => (
+  <ThemeProvider>
+    <AuthProvider>
+      <ChatbotProvider>
+        <Helmet>
+          <title>Mystic India: Explore the Heritage</title>
+        </Helmet>
+        <Toaster />
+        <BrowserRouter>
+          <ScrollToTop />
+          <Suspense fallback={<PageLoading />}>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/states" element={<AllStates />} />
+              <Route path="/state/:stateId" element={<StateDetail />} />
+              <Route path="/cuisine" element={<Cuisine />} />
+              <Route path="/culture" element={<Culture />} />
+              <Route path="/journey/:journeyId" element={<JourneyDetail />} />
+              <Route path="/journey-planner" element={<JourneyPlanner />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<SignUp />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/account-settings" element={<AccountSettings />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </ChatbotProvider>
+    </AuthProvider>
+  </ThemeProvider>
+);
 
 export default App;

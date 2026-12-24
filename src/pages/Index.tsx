@@ -1,5 +1,5 @@
 
-import React, { useEffect } from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import Hero from '@/components/sections/Hero';
@@ -12,8 +12,9 @@ import Cuisine from '@/components/sections/Cuisine';
 import Reviews from '@/components/sections/Reviews';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import useMobile from '@/hooks/use-mobile';
-import { HomeStarsCanvas } from '@/components/ui/StarBackground';
 import { useScrollToTop } from '@/hooks/useScrollToTop';
+
+const StarBackground = lazy(() => import('@/components/ui/StarBackground'));
 
 const Index: React.FC = () => {
   const { theme } = useTheme();
@@ -53,7 +54,9 @@ const Index: React.FC = () => {
   return (
     <div className={`min-h-screen relative ${isMobile ? 'mobile-view' : ''}`}>
       {/* Star Background */}
-      <HomeStarsCanvas />
+      <Suspense fallback={null}>
+        <StarBackground />
+      </Suspense>
       
       {/* Abstract backgrounds for light mode only */}
       {theme === 'light' && (

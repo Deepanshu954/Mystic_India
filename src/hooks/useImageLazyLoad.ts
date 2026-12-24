@@ -35,13 +35,13 @@ const useImageLazyLoad = (
     rootMargin = isStatePage ? '500px' : '200px' 
   } = options;
 
-  const onLoad = useCallback((e?: React.SyntheticEvent<HTMLImageElement>) => {
+  const onLoad = useCallback(() => {
     if (isMounted.current) {
       setIsLoaded(true);
     }
   }, []);
 
-  const onError = useCallback((e?: React.SyntheticEvent<HTMLImageElement>) => {
+  const onError = useCallback(() => {
     if (isMounted.current) {
       setIsLoaded(false);
       setHasError(true);
@@ -161,10 +161,7 @@ const useImageLazyLoad = (
 
     return () => {
       didCancel = true;
-      if (observerRef.current && imageRef.current) {
-        observerRef.current.unobserve(imageRef.current);
-        observerRef.current.disconnect();
-      }
+      observerRef.current?.disconnect();
     };
   }, [src, isLoaded, threshold, rootMargin, onError, skipLazyLoad]);
 

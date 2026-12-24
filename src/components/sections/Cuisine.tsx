@@ -3,8 +3,7 @@ import React, { useState, useEffect } from 'react';
 import ScrollReveal from '../ui/ScrollReveal';
 import ParallaxSection from '../ui/ParallaxSection';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { MapPin, Utensils, Clock, Star, ChevronDown, ChevronUp, Filter } from 'lucide-react';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { MapPin, Utensils, Clock } from 'lucide-react';
 import useMobile from '@/hooks/use-mobile';
 import HorizontalScroll from '../ui/horizontal-scroll';
 import ContentSkeleton, { CardSkeleton } from '../ui/content-skeleton';
@@ -23,8 +22,6 @@ type DishType = {
 
 const Cuisine: React.FC = () => {
   const [selectedDish, setSelectedDish] = useState<DishType | null>(null);
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
-  const [activeRegionFilter, setActiveRegionFilter] = useState('all');
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const isMobile = useMobile();
 
@@ -36,17 +33,6 @@ const Cuisine: React.FC = () => {
     
     return () => clearTimeout(timer);
   }, []);
-
-  // Regions for filtering
-  const regions = [
-    { id: 'all', name: 'All Regions' },
-    { id: 'north', name: 'North India' },
-    { id: 'south', name: 'South India' },
-    { id: 'east', name: 'East India' },
-    { id: 'west', name: 'West India' },
-    { id: 'central', name: 'Central India' },
-    { id: 'northeast', name: 'Northeast India' },
-  ];
 
   const dishes: DishType[] = [
     {
@@ -111,20 +97,6 @@ const Cuisine: React.FC = () => {
     },
   ];
 
-  const filteredDishes = activeRegionFilter === 'all' 
-    ? dishes 
-    : dishes.filter(dish => {
-        const regionMap: Record<string, string> = {
-          'Punjab': 'north',
-          'South India': 'south',
-          'Kashmir': 'north',
-          'Maharashtra': 'west',
-          'Hyderabad': 'south',
-          'West Bengal': 'east'
-        };
-        return regionMap[dish.origin] === activeRegionFilter;
-      });
-
   const openDishDetails = (dish: DishType) => {
     setSelectedDish(dish);
     document.body.style.overflow = 'hidden';
@@ -178,7 +150,7 @@ const Cuisine: React.FC = () => {
             ))}</div></div>}
           >
             <HorizontalScroll>
-              {isDataLoaded && filteredDishes.map((dish) => (
+              {isDataLoaded && dishes.map((dish) => (
                 <div key={dish.id} className="min-w-[90%] snap-start">
                   <DishCard dish={dish} onClick={openDishDetails} />
                 </div>
@@ -188,7 +160,7 @@ const Cuisine: React.FC = () => {
         ) : (
           <ScrollReveal skeleton={renderSkeleton()}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {isDataLoaded && filteredDishes.map((dish, index) => (
+              {isDataLoaded && dishes.map((dish, index) => (
                 <ScrollReveal key={dish.id} delay={index % 3} 
                   skeleton={<CardSkeleton className="h-[350px]" />}
                 >

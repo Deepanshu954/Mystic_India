@@ -9,10 +9,11 @@ import { journeys } from '@/data/journeys';
 import HorizontalScroll from '../ui/horizontal-scroll';
 import useMobile from '@/hooks/use-mobile';
 import { useAuth } from '@/context/AuthContext';
+import type { JourneyLike } from '@/types';
 import { useChatbot } from '@/components/chatbot/ChatbotProvider';
 
 const JourneyCard = memo(({ journey, theme, starColor, textAccentColor }: { 
-  journey: any; 
+  journey: JourneyLike; 
   theme: string;
   starColor: string;
   textAccentColor: string;
@@ -33,7 +34,7 @@ const JourneyCard = memo(({ journey, theme, starColor, textAccentColor }: {
         <div className="absolute top-4 right-4">
           <div className="bg-white/80 dark:bg-black/60 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-medium flex items-center">
             <Star size={14} className={`mr-1`} fill={starColor} stroke={starColor} />
-            {journey.rating || journey.status || "5.0"}
+            {journey.rating || journey.status}
           </div>
         </div>
       </div>
@@ -48,7 +49,7 @@ const JourneyCard = memo(({ journey, theme, starColor, textAccentColor }: {
         <div className="flex flex-wrap gap-4 mb-4 text-sm mt-auto">
           <div className="flex items-center text-foreground/70">
             <Calendar size={16} className="mr-1" />
-            {journey.duration || journey.date || "3 days"}
+            {typeof journey.duration === 'number' ? `${journey.duration} days` : journey.duration}
           </div>
           <div className="flex items-center text-foreground/70">
             <Map size={16} className="mr-1" />
@@ -83,28 +84,15 @@ const Experience: React.FC = () => {
   const isMobile = useMobile();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [allJourneys, setAllJourneys] = useState<any[]>([]);
+  const [allJourneys, setAllJourneys] = useState<JourneyLike[]>([]);
   const { openChatbot } = useChatbot();
   
   const starColor = theme === 'dark' ? "#e94cff" : "#ff7e11";
   const textAccentColor = theme === 'dark' ? "#53a6ff" : "#ff7e11";
 
   useEffect(() => {
-    const combinedJourneys = [...journeys];
-    
-    if (user && user.trips && user.trips.length > 0) {
-      const userJourneys = user.trips.map((trip: any) => ({
-        ...trip,
-        title: trip.destination,
-        location: trip.destination,
-        description: `Your personal journey to ${trip.destination}.`,
-        rating: "5.0"
-      }));
-      
-      combinedJourneys.unshift(...userJourneys);
-    }
-    
-    setAllJourneys(combinedJourneys.slice(0, 6));
+    // The visitor's own trips come first.
+    setAllJourneys([...(user?.trips ?? []), ...journeys].slice(0, 6));
   }, [user]);
 
   const handlePlanJourney = () => {

@@ -46,13 +46,13 @@ const LazyImage = memo(({
 
   const handleLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
     setIsLoaded(true);
-    onLoad(e);
+    onLoad();
     if (props.onLoad) props.onLoad(e);
   };
 
   const handleError = (e: React.SyntheticEvent<HTMLImageElement>) => {
     console.error("Image failed to load:", src);
-    onError(e);
+    onError();
     if (props.onError) props.onError(e);
   };
 

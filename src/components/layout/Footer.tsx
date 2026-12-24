@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Github, Heart, Linkedin, Mail, MapPin, Phone } from 'lucide-react';
+import { Github, Heart, Linkedin, Mail, MapPin } from 'lucide-react';
 
 const Footer: React.FC = () => {
   return (
@@ -60,14 +60,6 @@ const Footer: React.FC = () => {
               <li className="flex items-start">
                 <MapPin size={18} className="mt-1 mr-2 text-spice-500" />
                 <span className="text-mystic-100/80">Bennett University, Greater Noida India</span>
-              </li>
-              <li className="flex items-center">
-                <Phone size={18} className="mr-2 text-spice-500" />
-                <span className="text-mystic-100/80">+91 95488 64851</span>
-              </li>
-              <li className="flex items-center">
-                <Phone size={18} className="mr-2 text-spice-500" />
-                <span className="text-mystic-100/80">+91 63961 44121</span>
               </li>
               <li className="flex items-center">
                 <Mail size={18} className="mr-2 text-spice-500" />

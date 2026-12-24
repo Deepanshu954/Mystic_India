@@ -1,71 +1,75 @@
-## 🌏 **Mystic India**
+# Mystic India
 
-Mystic India is not just a web application—it’s a captivating cultural odyssey. Step into the heart of India and experience her timeless traditions, vivid festivals, authentic cuisines, and ancient heritage skills. From the snow-clad Himalayas to the vibrant coasts of Kerala, Mystic India bridges the geographical and cultural gaps, offering users an immersive, interactive platform to explore the soul of every Indian state.
+[![CI](https://github.com/Deepanshu954/Mystic_India/actions/workflows/ci.yml/badge.svg)](https://github.com/Deepanshu954/Mystic_India/actions/workflows/ci.yml)
 
-Discover hidden gems through virtual tours, savor local delicacies, engage with indigenous arts, and celebrate India’s unmatched diversity, all in one seamless experience.
+**Explore every Indian state through its culture, food, festivals and heritage, and plan your own trip day by day.**
 
-## 🌐  [Live Demo](https://mystic-india.netlify.app/)
+**[Open the live site](https://mystic-india.netlify.app/)** · React · TypeScript · Tailwind CSS · Gemini API
 
-## ✨ Features
+## What you can do
 
-- 🌐 Virtual Cultural Tours: Explore the unique cultural landscapes of different Indian states.
-- 🍛 Local Cuisine Discovery: Dive into authentic culinary experiences.
--	🎉 Festival Highlights: Learn about traditional festivals and celebrations.
--	🏺 Heritage Skills Showcase: Information about traditional arts and crafts.
--	📱 Responsive Design: Seamless experience on all devices.
--	🎨 Beautiful Animations & Transitions: Enhanced user engagement through smooth UI interactions.
--	📝 User Reviews & Recommendations (Upcoming): Community-driven content sharing.
--	📅 Cultural Calendar (Upcoming): Keep track of cultural events and festivals.
+- **Browse 37 states and union territories**, filter them by region and save your favourites.
+- **Look into the details:** dishes with ingredients, art forms and their history, festivals and heritage sites.
+- **Plan a trip.** Type "5 days in Kerala", and the Trip Assistant fills in every day from that state's own sights, dishes and art forms. Then change whatever you like.
+- **Ask the guide.** A chat, answered by Google's Gemini, for questions about travelling in India.
+- **Light and dark, phone and desktop.**
 
+Accounts and the cab form are demos. An account is stored only in the visitor's browser and has no password, and no cab is ever booked.
 
+## Run it
 
-## 🚀 Technologies Used
-- ⚛️ React 18 + TypeScript – Robust, type-safe, and scalable frontend architecture.
-- 🎨 Tailwind CSS – Efficient, utility-first CSS framework for custom designs.
-- 🎞️ Framer Motion – Smooth animations and transitions enhancing user engagement.
-- 🌍 React Router – Dynamic and efficient routing for multi-page experience.
-- ⚡ Vite – Ultra-fast development server and build tool.
-- 🛠️ PostCSS + ESLint + Prettier – Code quality, formatting, and performance boosters.
+You need Node.js 22.
 
-
-## 🎯 Project Structure
-
-```
-Mystic_India/  
-│── public/                # Static assets (favicon, images, etc.)  
-│── src/                   # Source code  
-│   ├── assets/            # Images, icons, and other assets  
-│   ├── components/        # Reusable UI components  
-│   │   ├── layout/        # Layout components (Navbar, Footer, etc.)  
-│   │   ├── ui/            # UI elements (buttons, cards, etc.)  
-│   ├── context/           # Global state management (Auth, Theme, etc.)  
-│   ├── hooks/             # Custom hooks  
-│   ├── pages/             # Main pages of the application  
-│   │   ├── Home.tsx       # Landing page  
-│   │   ├── States.tsx     # State-wise cultural details  
-│   │   ├── Cuisine.tsx    # Regional cuisine exploration  
-│   │   ├── Culture.tsx    # Cultural insights and festivals  
-│   │   ├── Profile.tsx    # User profile page  
-│   │   ├── Login.tsx      # Authentication page  
-│   ├── services/          # API calls and external data fetching  
-│   ├── styles/            # Global styles and Tailwind configurations  
-│   ├── App.tsx            # Root component  
-│   ├── main.tsx           # Entry point for React app  
-│── .eslintrc.js           # ESLint configuration  
-│── .prettierrc            # Prettier configuration  
-│── package.json           # Dependencies and scripts  
-│── tailwind.config.js     # Tailwind CSS configuration  
-│── tsconfig.json          # TypeScript configuration  
-│── vite.config.ts         # Vite configuration  
-│── README.md              # Project documentation
-
+```bash
+git clone https://github.com/Deepanshu954/Mystic_India.git
+cd Mystic_India
+npm install
+npm run dev
 ```
 
+Then open http://localhost:8080. Everything except the chat works.
 
-## Contact Information:
-- Name: Deepanshu Chauhan
-- Enrollment Number: E23CSEU1617
-- Email: deepanshu95488@gmail.com
+For the chat, copy `.env.example` to `.env`, add a [Gemini API key](https://aistudio.google.com/apikey), and start the site with
+`npx netlify dev` instead.
 
+## Check it
 
+```bash
+npm run lint
+npm test
+npm run build   # also checks the types
+```
 
+All three run on every pull request.
+
+## How it is built
+
+```mermaid
+flowchart LR
+    Browser["Website<br/>React + TypeScript"] -->|loads when opened| Pages["One bundle per page"]
+    Browser --> Data["State data<br/>part of the site"]
+    Browser --> Storage["Browser storage<br/>demo account, trips"]
+    Browser -->|"POST /api/chat"| Function["Netlify function"]
+    Function -->|with the API key| Gemini["Gemini API"]
+```
+
+- **The API key stays on the server.** The page only talks to [a small function](netlify/functions/chat.ts), which checks the messages and adds the key.
+- **Pages load when they are opened,** and the 3D star background loads last, because it is large and only decoration.
+- **The Trip Assistant is plain code, not AI** ([`itinerary.ts`](src/lib/itinerary.ts)). It answers at once, costs nothing and can be tested for every state.
+- **Demo accounts live in one file** ([`account.ts`](src/lib/account.ts)), so a real backend could replace it without touching the pages.
+
+| Folder | Contents |
+|---|---|
+| `src/pages` | One file per page |
+| `src/components` | Sections, trip planner, chat window and basic controls |
+| `src/data` | States, art forms, festivals, heritage sites, journeys |
+| `src/lib` | Accounts, trip planning, chat, contact |
+| `netlify/functions` | The chat function |
+
+## Deploy
+
+The site runs on Netlify with the settings in [`netlify.toml`](netlify.toml). Set `GEMINI_API_KEY` in the site's environment variables to turn the chat on.
+
+## Credits
+
+Made by [Deepanshu Chauhan](https://github.com/Deepanshu954) with [contributors](https://github.com/Deepanshu954/Mystic_India/graphs/contributors).

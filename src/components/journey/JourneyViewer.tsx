@@ -1,4 +1,5 @@
 import React from 'react';
+import type { JourneyLike } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, MapPin, Utensils, Paintbrush, Sun, Moon } from 'lucide-react';
@@ -6,11 +7,10 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { rubikRotate, fadeIn } from '@/lib/animations';
 
 interface JourneyViewerProps {
-  journey: any;
-  enhanced?: boolean;
+  journey: JourneyLike;
 }
 
-const JourneyViewer: React.FC<JourneyViewerProps> = ({ journey, enhanced = false }) => {
+const JourneyViewer: React.FC<JourneyViewerProps> = ({ journey }) => {
   const container = {
     hidden: { opacity: 0 },
     show: {
@@ -106,7 +106,7 @@ const JourneyViewer: React.FC<JourneyViewerProps> = ({ journey, enhanced = false
               <h3 className="font-semibold mb-3 text-lg">Journey Highlights</h3>
               {journey.itinerary && journey.itinerary.length > 0 ? (
                 <ul className="space-y-2">
-                  {journey.itinerary.slice(0, 3).map((day: any, idx: number) => (
+                  {journey.itinerary.slice(0, 3).map((day, idx) => (
                     <li key={idx} className="text-sm text-muted-foreground">
                       • {day.title}
                     </li>
@@ -132,7 +132,7 @@ const JourneyViewer: React.FC<JourneyViewerProps> = ({ journey, enhanced = false
           Day by Day Itinerary
         </h2>
         
-        {journey.itinerary && journey.itinerary.map((day: any, index: number) => (
+        {journey.itinerary && journey.itinerary.map((day, index) => (
           <motion.div 
             key={index}
             variants={item}

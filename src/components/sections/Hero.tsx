@@ -26,6 +26,9 @@ const Hero: React.FC = () => {
 
   return (
     <section id="home" ref={targetRef} className="relative min-h-screen flex items-center overflow-hidden">
+      {/* Keeps the white text readable over any photo, and while the photo is loading */}
+      <div className="absolute inset-0 bg-gradient-to-b from-indigo-950/80 via-purple-950/65 to-indigo-950/80" />
+
       {/* Content */}
       <motion.div 
         style={{ opacity, scale, y }}
@@ -78,9 +81,9 @@ const Hero: React.FC = () => {
             className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6"
           >
             {[
-              { number: "28+", label: "States" },
+              { number: "28", label: "States" },
               { number: "1000+", label: "Cultural Traditions" },
-              { number: "22+", label: "Official Languages" },
+              { number: "22", label: "Official Languages" },
               { number: "5000+", label: "Years of History" }
             ].map((stat, index) => (
               <motion.div 

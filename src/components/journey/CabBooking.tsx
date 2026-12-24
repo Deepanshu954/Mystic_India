@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import type { JourneyLike } from '@/types';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { Calendar } from "@/components/ui/calendar";
@@ -10,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "@/components/ui/use-toast";
 
 type CabBookingProps = {
-  journey: any;
+  journey: JourneyLike;
 };
 
 const CabBooking: React.FC<CabBookingProps> = ({ journey }) => {
@@ -34,10 +35,9 @@ const CabBooking: React.FC<CabBookingProps> = ({ journey }) => {
       return;
     }
     
-    // Success message
     toast({
-      title: "Booking Successful!",
-      description: `Your cab for ${journey.title} has been booked for ${format(date, 'PPP')}. We'll contact you shortly with confirmation details.`,
+      title: "Demo only",
+      description: `The form is complete, but this site does not book real cabs. Nothing was sent for ${format(date, 'PPP')}.`,
     });
     
     // Reset form
@@ -65,10 +65,6 @@ const CabBooking: React.FC<CabBookingProps> = ({ journey }) => {
           <div>
             <p className="text-sm font-medium">Destinations</p>
             <p className="text-muted-foreground">{journey.location}</p>
-          </div>
-          <div>
-            <p className="text-sm font-medium">Price</p>
-            <p className="text-muted-foreground">Starting from ₹{Math.floor(Math.random() * 10000) + 5000}</p>
           </div>
         </div>
       </div>
@@ -155,10 +151,10 @@ const CabBooking: React.FC<CabBookingProps> = ({ journey }) => {
           
           <div className="md:col-span-2">
             <Button type="submit" className="w-full btn-primary">
-              Book Your Cab
+              Try the booking form
             </Button>
             <p className="text-xs text-muted-foreground mt-2 text-center">
-              By booking, you agree to our terms and conditions.
+              This is a demo form. Nothing is booked, sent or stored.
             </p>
           </div>
         </div>

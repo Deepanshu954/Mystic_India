@@ -12,15 +12,16 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { regions, getStateRegion } from '@/data/cultural';
+import { regions } from '@/data/cultural/regions';
+import type { State } from '@/types';
 import ContentSkeleton, { CardSkeleton } from '@/components/ui/content-skeleton';
 
 const AllStates = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
-  const [filteredStates, setFilteredStates] = useState<any[]>([]);
+  const [filteredStates, setFilteredStates] = useState<State[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const { user, toggleFavoriteState, isAuthenticated } = useAuth();
+  const { user, toggleSavedState, isAuthenticated } = useAuth();
   const { toast } = useToast();
 
   // First show the page layout, then load data
@@ -53,7 +54,7 @@ const AllStates = () => {
     return () => clearTimeout(timer);
   }, [searchTerm, activeFilter]);
 
-  const handleToggleFavorite = async (e: React.MouseEvent, stateId: string) => {
+  const handleToggleFavorite = (e: React.MouseEvent, stateId: string) => {
     e.preventDefault();
     e.stopPropagation();
     
@@ -74,25 +75,12 @@ const AllStates = () => {
       return;
     }
     
-    const result = await toggleFavoriteState(stateId);
-    
-    if (result.success) {
-      toast({
-        title: "Success",
-        description: result.message,
-      });
-    } else {
-      toast({
-        title: "Error",
-        description: result.message,
-        variant: "destructive",
-      });
-    }
+    toast({ title: isStateFavorited(stateId) ? "Removed from your saved states" : "Added to your saved states" });
+    toggleSavedState(stateId);
   };
 
   const isStateFavorited = (stateId: string) => {
-    if (!user || !user.savedStates) return false;
-    return user.savedStates.includes(stateId);
+    return user?.savedStates.includes(stateId) ?? false;
   };
 
   const renderGridSkeleton = () => (
