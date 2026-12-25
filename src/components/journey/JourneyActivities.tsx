@@ -1,9 +1,10 @@
 
 import React from 'react';
-import { Activity, MapPin, Clock } from 'lucide-react';
+import type { JourneyLike } from '@/types';
+import { MapPin, Clock } from 'lucide-react';
 
 type JourneyActivitiesProps = {
-  journey: any;
+  journey: JourneyLike;
 };
 
 const JourneyActivities: React.FC<JourneyActivitiesProps> = ({ journey }) => {
@@ -38,7 +39,7 @@ const JourneyActivities: React.FC<JourneyActivitiesProps> = ({ journey }) => {
   
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {activities.map((activity: any, index: number) => (
+      {activities.map((activity, index) => (
         <div key={index} className="border border-border rounded-lg overflow-hidden flex flex-col h-full">
           <div className="h-48 overflow-hidden">
             <img 

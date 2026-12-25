@@ -24,14 +24,3 @@ export const festivals: Festival[] = stateData.flatMap(state =>
     image: festival.image || defaultFestivalImage
   })) || []
 );
-
-// Function to get festivals by state
-export const getFestivalsByState = (stateId: string): Festival[] => {
-  if (stateId === 'all') return festivals;
-  return festivals.filter(festival => festival.stateId === stateId);
-};
-
-// Function to get a specific festival by name and state
-export const getFestivalByNameAndState = (name: string, stateId: string): Festival | undefined => {
-  return festivals.find(festival => festival.name === name && festival.stateId === stateId);
-};

@@ -10,19 +10,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { artForms, ArtForm } from '@/data/cultural/artForms';
 import { festivals, Festival } from '@/data/cultural/festivals';
 import { heritageSites, HeritageSite } from '@/data/cultural/heritageSites';
-import { regions } from '@/data/cultural'; // Import regions
+import { getRegionName, regions } from '@/data/cultural/regions';
 
 const Culture = () => {
   const [activeTab, setActiveTab] = useState<string>('artForms');
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeStateFilter, setActiveStateFilter] = useState('All');
   const [activeRegionFilter, setActiveRegionFilter] = useState('All'); // Add region filter state
   const [selectedArtForm, setSelectedArtForm] = useState<ArtForm | null>(null);
   const [selectedFestival, setSelectedFestival] = useState<Festival | null>(null);
   const [selectedHeritageSite, setSelectedHeritageSite] = useState<HeritageSite | null>(null);
-
-  // Get unique list of states from all art forms
-  const states = ['All', ...new Set(artForms.flatMap(art => art.stateNames))];
 
   const [filteredArtForms, setFilteredArtForms] = useState<ArtForm[]>([]);
   const [filteredFestivals, setFilteredFestivals] = useState(festivals);
@@ -36,8 +32,7 @@ const Culture = () => {
     if (activeRegionFilter !== 'All') {
       const region = regions.find(r => r.name.toLowerCase() === activeRegionFilter.toLowerCase());
       if (region) {
-        filteredArts = filteredArts.filter(art => art.regionName.toLowerCase() === activeRegionFilter.toLowerCase() || 
-                                                 art.regionId === 'all-india');
+        filteredArts = filteredArts.filter(art => art.regionId === region.id || art.regionId === 'all-india');
         filteredFests = filteredFests.filter(festival => region.states.includes(festival.stateId));
         filteredSites = filteredSites.filter(site => region.states.includes(site.stateId));
       }
@@ -46,24 +41,21 @@ const Culture = () => {
     filteredArts = filteredArts.filter(art => {
       const matchesSearch = art.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
                             art.stateNames.some(state => state.toLowerCase().includes(searchTerm.toLowerCase()));
-      const matchesState = activeStateFilter === 'All' || art.stateNames.includes(activeStateFilter);
-      return matchesSearch && matchesState;
+      return matchesSearch;
     });
 
     filteredFests = filteredFests.filter(festival => {
       const matchesSearch = festival.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
                             festival.stateName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                             (festival.description && festival.description.toLowerCase().includes(searchTerm.toLowerCase()));
-      const matchesState = activeStateFilter === 'All' || festival.stateName === activeStateFilter;
-      return matchesSearch && matchesState;
+      return matchesSearch;
     });
 
     filteredSites = filteredSites.filter(site => {
       const matchesSearch = site.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
                             site.stateName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                             (site.description && site.description.toLowerCase().includes(searchTerm.toLowerCase()));
-      const matchesState = activeStateFilter === 'All' || site.stateName === activeStateFilter;
-      return matchesSearch && matchesState;
+      return matchesSearch;
     });
 
     filteredArts.sort((a, b) => a.name.localeCompare(b.name)); // Sort alphabetically
@@ -73,7 +65,7 @@ const Culture = () => {
     setFilteredArtForms(filteredArts);
     setFilteredFestivals(filteredFests);
     setFilteredHeritageSites(filteredSites);
-  }, [searchTerm, activeStateFilter, activeRegionFilter]); 
+  }, [searchTerm, activeRegionFilter]); 
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -188,10 +180,10 @@ const Culture = () => {
                                     : art.stateNames[0]}
                                 </span>
                               </div>
-                              {art.regionName && (
+                              {art.regionId && (
                                 <div className="flex items-center text-sm text-muted-foreground mt-1">
                                   <Globe size={16} className="mr-1" />
-                                  <span>{art.regionName}</span>
+                                  <span>{getRegionName(art.regionId)}</span>
                                 </div>
                               )}
                             </CardContent>
@@ -333,10 +325,10 @@ const Culture = () => {
                     <MapPin size={16} className="mr-1" />
                     {selectedArtForm.stateNames.join(', ')}
                   </p>
-                  {selectedArtForm.regionName && (
+                  {selectedArtForm.regionId && (
                     <p className="text-white/80 flex items-center mt-1">
                       <Globe size={16} className="mr-1" />
-                      {selectedArtForm.regionName}
+                      {getRegionName(selectedArtForm.regionId)}
                     </p>
                   )}
                 </div>
@@ -347,7 +339,7 @@ const Culture = () => {
                   <div className="bg-secondary/50 backdrop-blur-sm p-4 rounded-lg flex flex-col items-center justify-center">
                     <Globe className="text-spice-500 mb-2" size={24} />
                     <h3 className="text-lg font-medium">Region</h3>
-                    <p className="text-center">{selectedArtForm.regionName}</p>
+                    <p className="text-center">{getRegionName(selectedArtForm.regionId)}</p>
                   </div>
                   
                   <div className="bg-secondary/50 backdrop-blur-sm p-4 rounded-lg flex flex-col items-center justify-center">

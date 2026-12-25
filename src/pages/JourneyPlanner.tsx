@@ -12,39 +12,57 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Footer from '@/components/layout/Footer';
 import Navbar from '@/components/layout/Navbar';
 import { stateData } from '@/data/stateData';
-import { JourneyItineraryDay } from '@/components/chatbot/types';
-import PlannerAIAssistant from '@/components/journey/PlannerAIAssistant';
+import TripAssistant from '@/components/journey/TripAssistant';
+import type { ItineraryDay, TimeOfDay, TripPlan } from '@/types';
 import { Link } from 'react-router-dom';
 import { useScrollToTop } from '@/hooks/useScrollToTop';
+
+const TITLES = { first: 'Arrival & Welcome', last: 'Departure', other: 'Exploration Day' };
+
+const emptyDay = (day: number, title: string): ItineraryDay => ({
+  day,
+  title,
+  activities: [''],
+  timeOfDay: 'morning',
+  places: [''],
+  cuisine: [''],
+  artForms: [''],
+  morningActivities: [''],
+  afternoonActivities: [''],
+  eveningActivities: [''],
+  nightActivities: [''],
+});
+
+const emptyPlan = (): TripPlan => ({
+  title: '',
+  destination: '',
+  date: new Date().toISOString().split('T')[0],
+  duration: 3,
+  status: 'Upcoming',
+  itinerary: [emptyDay(1, TITLES.first), emptyDay(2, TITLES.other), emptyDay(3, TITLES.last)],
+});
+
+/** The fields of a day that hold a list of texts. */
+type ListField = {
+  [Field in keyof ItineraryDay]: ItineraryDay[Field] extends string[] ? Field : never;
+}[keyof ItineraryDay];
+
+const listFieldFor = (timeOfDay: string): ListField =>
+  timeOfDay === 'activities' ? 'activities' : `${timeOfDay as TimeOfDay}Activities`;
 
 const JourneyPlanner = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, addTrip } = useAuth();
-  const [showAIAssistant, setShowAIAssistant] = useState(false);
+  const { user, saveTrip } = useAuth();
+  const [showAssistant, setShowAssistant] = useState(false);
   
   useScrollToTop(true);
   
-  const [journeyData, setJourneyData] = useState({
-    title: '',
-    destination: '',
-    date: new Date().toISOString().split('T')[0],
-    duration: 3,
-    status: 'Upcoming',
-    itinerary: Array.from({ length: 3 }, (_, i) => ({
-      day: i + 1,
-      title: i === 0 ? 'Arrival & Welcome' : i === 2 ? 'Departure' : 'Exploration Day',
-      activities: [''],
-      timeOfDay: 'morning' as 'morning' | 'afternoon' | 'evening' | 'night',
-      places: [''],
-      cuisine: [''],
-      artForms: [''],
-      morningActivities: [''],
-      afternoonActivities: [''],
-      eveningActivities: [''],
-      nightActivities: ['']
-    }))
-  });
+  // "Edit Journey" on a saved trip passes the trip along.
+  const [journeyData, setJourneyData] = useState<TripPlan>(() => ({
+    ...emptyPlan(),
+    ...(location.state?.journey as TripPlan | undefined),
+  }));
 
   useEffect(() => {
     if (!user) {
@@ -55,46 +73,19 @@ const JourneyPlanner = () => {
       });
       navigate('/login');
     }
-    
-    if (location.state?.journey) {
-      const existingJourney = location.state.journey;
-      setJourneyData({
-        ...journeyData,
-        ...existingJourney,
-        title: existingJourney.title || '',
-        destination: existingJourney.destination || '',
-        date: existingJourney.date || new Date().toISOString().split('T')[0],
-        duration: typeof existingJourney.duration === 'string' 
-          ? parseInt(existingJourney.duration) 
-          : existingJourney.duration || 3,
-        status: existingJourney.status || 'Upcoming',
-        itinerary: existingJourney.itinerary || journeyData.itinerary
-      });
-    }
-    
-    window.scrollTo(0, 0);
-  }, [user, navigate, location.state]);
+  }, [user, navigate]);
+
+  const setItinerary = (itinerary: ItineraryDay[]) => {
+    setJourneyData((plan) => ({ ...plan, itinerary, duration: itinerary.length }));
+  };
+
+  const updateDay = (index: number, changes: Partial<ItineraryDay>) => {
+    setItinerary(journeyData.itinerary.map((day, i) => (i === index ? { ...day, ...changes } : day)));
+  };
 
   const addDay = () => {
-    const newDay = {
-      day: journeyData.itinerary.length + 1,
-      title: `Day ${journeyData.itinerary.length + 1}`,
-      activities: [''],
-      timeOfDay: 'morning' as 'morning' | 'afternoon' | 'evening' | 'night',
-      places: [''],
-      cuisine: [''],
-      artForms: [''],
-      morningActivities: [''],
-      afternoonActivities: [''],
-      eveningActivities: [''],
-      nightActivities: ['']
-    };
-    
-    setJourneyData({
-      ...journeyData,
-      duration: journeyData.duration + 1,
-      itinerary: [...journeyData.itinerary, newDay]
-    });
+    const day = journeyData.itinerary.length + 1;
+    setItinerary([...journeyData.itinerary, emptyDay(day, `Day ${day}`)]);
   };
 
   const removeDay = (index: number) => {
@@ -106,135 +97,41 @@ const JourneyPlanner = () => {
       });
       return;
     }
-    
-    const newItinerary = journeyData.itinerary.filter((_, i) => i !== index);
-    const renumberedItinerary = newItinerary.map((day, i) => ({
-      ...day,
-      day: i + 1
-    }));
-    
-    setJourneyData({
-      ...journeyData,
-      duration: journeyData.duration - 1,
-      itinerary: renumberedItinerary
-    });
+    setItinerary(
+      journeyData.itinerary.filter((_, i) => i !== index).map((day, i) => ({ ...day, day: i + 1 }))
+    );
   };
 
-  const updateDay = (index: number, field: string, value: any) => {
-    const updatedItinerary = [...journeyData.itinerary];
-    updatedItinerary[index] = {
-      ...updatedItinerary[index],
-      [field]: value
-    };
-    
-    setJourneyData({
-      ...journeyData,
-      itinerary: updatedItinerary
-    });
+  // Every list of a day (activities, places, food, art forms) is edited the same way.
+  const addToList = (dayIndex: number, field: ListField) => {
+    updateDay(dayIndex, { [field]: [...journeyData.itinerary[dayIndex][field], ''] });
   };
 
-  const addActivity = (dayIndex: number, timeOfDay: string = 'activities') => {
-    const updatedItinerary = [...journeyData.itinerary];
-    const fieldName = timeOfDay === 'activities' ? 'activities' : `${timeOfDay}Activities`;
-    
-    if (updatedItinerary[dayIndex][fieldName]) {
-      updatedItinerary[dayIndex][fieldName] = [...updatedItinerary[dayIndex][fieldName], ''];
-    } else {
-      updatedItinerary[dayIndex][fieldName] = [''];
-    }
-    
-    setJourneyData({
-      ...journeyData,
-      itinerary: updatedItinerary
-    });
+  const updateList = (dayIndex: number, field: ListField, itemIndex: number, value: string) => {
+    const list = journeyData.itinerary[dayIndex][field];
+    updateDay(dayIndex, { [field]: list.map((item, i) => (i === itemIndex ? value : item)) });
   };
 
-  const updateActivity = (dayIndex: number, activityIndex: number, value: string, timeOfDay: string = 'activities') => {
-    const updatedItinerary = [...journeyData.itinerary];
-    const fieldName = timeOfDay === 'activities' ? 'activities' : `${timeOfDay}Activities`;
-    
-    if (updatedItinerary[dayIndex][fieldName]) {
-      updatedItinerary[dayIndex][fieldName][activityIndex] = value;
-    }
-    
-    setJourneyData({
-      ...journeyData,
-      itinerary: updatedItinerary
-    });
-  };
-
-  const removeActivity = (dayIndex: number, activityIndex: number, timeOfDay: string = 'activities') => {
-    const updatedItinerary = [...journeyData.itinerary];
-    const fieldName = timeOfDay === 'activities' ? 'activities' : `${timeOfDay}Activities`;
-    
-    if (!updatedItinerary[dayIndex][fieldName] || updatedItinerary[dayIndex][fieldName].length <= 1) {
+  const removeFromList = (dayIndex: number, field: ListField, itemIndex: number) => {
+    const list = journeyData.itinerary[dayIndex][field];
+    if (list.length <= 1) {
       toast({
         title: "Cannot Remove",
-        description: "A time period must have at least one activity",
+        description: "At least one entry must stay",
         variant: "destructive"
       });
       return;
     }
-    
-    updatedItinerary[dayIndex][fieldName] = updatedItinerary[dayIndex][fieldName].filter((_, i) => i !== activityIndex);
-    
-    setJourneyData({
-      ...journeyData,
-      itinerary: updatedItinerary
-    });
+    updateDay(dayIndex, { [field]: list.filter((_, i) => i !== itemIndex) });
   };
 
-  const addItem = (dayIndex: number, field: 'places' | 'cuisine' | 'artForms') => {
-    const updatedItinerary = [...journeyData.itinerary];
-    
-    if (!updatedItinerary[dayIndex][field]) {
-      updatedItinerary[dayIndex][field] = [];
-    }
-    
-    updatedItinerary[dayIndex][field] = [...updatedItinerary[dayIndex][field], ''];
-    
-    setJourneyData({
-      ...journeyData,
-      itinerary: updatedItinerary
-    });
-  };
+  const addActivity = (dayIndex: number, timeOfDay = 'activities') => addToList(dayIndex, listFieldFor(timeOfDay));
+  const updateActivity = (dayIndex: number, activityIndex: number, value: string, timeOfDay = 'activities') =>
+    updateList(dayIndex, listFieldFor(timeOfDay), activityIndex, value);
+  const removeActivity = (dayIndex: number, activityIndex: number, timeOfDay = 'activities') =>
+    removeFromList(dayIndex, listFieldFor(timeOfDay), activityIndex);
 
-  const updateItem = (dayIndex: number, itemIndex: number, value: string, field: 'places' | 'cuisine' | 'artForms') => {
-    const updatedItinerary = [...journeyData.itinerary];
-    
-    if (!updatedItinerary[dayIndex][field]) {
-      updatedItinerary[dayIndex][field] = [];
-    }
-    
-    updatedItinerary[dayIndex][field][itemIndex] = value;
-    
-    setJourneyData({
-      ...journeyData,
-      itinerary: updatedItinerary
-    });
-  };
-
-  const removeItem = (dayIndex: number, itemIndex: number, field: 'places' | 'cuisine' | 'artForms') => {
-    const updatedItinerary = [...journeyData.itinerary];
-    
-    if (!updatedItinerary[dayIndex][field] || updatedItinerary[dayIndex][field].length <= 1) {
-      toast({
-        title: "Cannot Remove",
-        description: `At least one ${field} item must be present`,
-        variant: "destructive"
-      });
-      return;
-    }
-    
-    updatedItinerary[dayIndex][field] = updatedItinerary[dayIndex][field].filter((_, i) => i !== itemIndex);
-    
-    setJourneyData({
-      ...journeyData,
-      itinerary: updatedItinerary
-    });
-  };
-
-  const handleSaveJourney = async () => {
+  const handleSaveJourney = () => {
     if (!journeyData.title || !journeyData.destination || !journeyData.date) {
       toast({
         title: "Missing Information",
@@ -257,60 +154,34 @@ const JourneyPlanner = () => {
       return;
     }
 
-    const timeline = journeyData.itinerary.map(day => {
-      const activities = day.activities && day.activities.length > 0 && day.activities[0] 
-        ? day.activities 
-        : day[`${day.timeOfDay}Activities`] || ['Explore and enjoy'];
-      
-      return {
-        title: day.title,
-        description: activities.join(', ')
-      };
+    const timeline = journeyData.itinerary.map((day) => {
+      const activities = [day.activities, day[`${day.timeOfDay}Activities`]]
+        .map((list) => list.filter((activity) => activity.trim()))
+        .find((list) => list.length > 0);
+      return { title: day.title, description: activities?.join(', ') ?? 'Explore and enjoy' };
     });
 
-    const tripData = {
-      destination: journeyData.destination,
-      date: journeyData.date,
-      status: journeyData.status,
-      title: journeyData.title,
-      duration: journeyData.duration,
+    saveTrip({
+      ...journeyData,
       location: journeyData.destination,
       imageSrc: stateInfo.bannerImage,
-      description: `A ${journeyData.duration}-day custom journey through the beautiful state of ${journeyData.destination}, exploring its culture, cuisine, and attractions.`,
+      description: `A ${journeyData.duration}-day custom journey through ${journeyData.destination}, exploring its culture, food and sights.`,
       timeline,
-      itinerary: journeyData.itinerary
-    };
-
-    const result = await addTrip(tripData);
-    
-    if (result.success) {
-      toast({
-        title: "Journey Created",
-        description: `Your journey to ${journeyData.destination} has been saved`,
-      });
-      navigate('/profile');
-    } else {
-      toast({
-        title: "Error",
-        description: result.message || "Failed to save journey",
-        variant: "destructive"
-      });
-    }
+    });
+    toast({
+      title: journeyData.id ? "Journey Updated" : "Journey Created",
+      description: `Your journey to ${journeyData.destination} has been saved`,
+    });
+    navigate('/profile');
   };
 
-  const handleAIComplete = (generatedJourney: any) => {
-    console.log("AI Generated Journey:", generatedJourney);
-    setJourneyData({
-      ...journeyData,
-      ...generatedJourney
-    });
-    
+  const handleAssistantComplete = (plan: Omit<TripPlan, 'id'>) => {
+    setJourneyData((current) => ({ ...current, ...plan }));
     toast({
-      title: "Journey Generated",
-      description: "Your AI-generated journey plan is ready! Feel free to customize it further."
+      title: "Plan ready",
+      description: "Every day is filled in. Change whatever you like."
     });
-    
-    setShowAIAssistant(false);
+    setShowAssistant(false);
   };
 
   return (
@@ -331,10 +202,10 @@ const JourneyPlanner = () => {
               <Button 
                 variant="outline" 
                 className="gap-2 border-indigo-400 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20" 
-                onClick={() => setShowAIAssistant(true)}
+                onClick={() => setShowAssistant(true)}
               >
                 <Wand2 className="h-4 w-4" />
-                AI Assistant
+                Trip Assistant
               </Button>
               <Button className="gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700" onClick={handleSaveJourney}>
                 <Save className="h-4 w-4" />
@@ -446,7 +317,7 @@ const JourneyPlanner = () => {
                             <label className="text-sm font-medium">Title</label>
                             <Input 
                               value={day.title}
-                              onChange={(e) => updateDay(dayIndex, 'title', e.target.value)}
+                              onChange={(e) => updateDay(dayIndex, { title: e.target.value })}
                             />
                           </div>
                           
@@ -454,7 +325,7 @@ const JourneyPlanner = () => {
                             <label className="text-sm font-medium">Primary Time of Day</label>
                             <Select 
                               value={day.timeOfDay} 
-                              onValueChange={(value) => updateDay(dayIndex, 'timeOfDay', value)}
+                              onValueChange={(value) => updateDay(dayIndex, { timeOfDay: value as TimeOfDay })}
                             >
                               <SelectTrigger>
                                 <SelectValue placeholder="Select time" />
@@ -637,7 +508,7 @@ const JourneyPlanner = () => {
                                 variant="ghost" 
                                 size="sm" 
                                 className="h-7 w-7 p-0" 
-                                onClick={() => addItem(dayIndex, 'places')}
+                                onClick={() => addToList(dayIndex, 'places')}
                               >
                                 <Plus className="h-3 w-3" />
                               </Button>
@@ -648,14 +519,14 @@ const JourneyPlanner = () => {
                                 <Input
                                   placeholder="Add a place to visit"
                                   value={place}
-                                  onChange={(e) => updateItem(dayIndex, placeIndex, e.target.value, 'places')}
+                                  onChange={(e) => updateList(dayIndex, 'places', placeIndex, e.target.value)}
                                   className="text-sm h-8"
                                 />
                                 <Button 
                                   variant="ghost" 
                                   size="icon"
                                   className="shrink-0 text-red-400 hover:text-red-600"
-                                  onClick={() => removeItem(dayIndex, placeIndex, 'places')}
+                                  onClick={() => removeFromList(dayIndex, 'places', placeIndex)}
                                 >
                                   <Trash className="h-3 w-3" />
                                 </Button>
@@ -673,7 +544,7 @@ const JourneyPlanner = () => {
                                 variant="ghost" 
                                 size="sm" 
                                 className="h-7 w-7 p-0" 
-                                onClick={() => addItem(dayIndex, 'cuisine')}
+                                onClick={() => addToList(dayIndex, 'cuisine')}
                               >
                                 <Plus className="h-3 w-3" />
                               </Button>
@@ -684,14 +555,14 @@ const JourneyPlanner = () => {
                                 <Input
                                   placeholder="Add a cuisine or dish"
                                   value={item}
-                                  onChange={(e) => updateItem(dayIndex, itemIndex, e.target.value, 'cuisine')}
+                                  onChange={(e) => updateList(dayIndex, 'cuisine', itemIndex, e.target.value)}
                                   className="text-sm h-8"
                                 />
                                 <Button 
                                   variant="ghost" 
                                   size="icon"
                                   className="h-8 w-8 p-0 text-red-400 hover:text-red-600"
-                                  onClick={() => removeItem(dayIndex, itemIndex, 'cuisine')}
+                                  onClick={() => removeFromList(dayIndex, 'cuisine', itemIndex)}
                                 >
                                   <Trash className="h-3 w-3" />
                                 </Button>
@@ -709,7 +580,7 @@ const JourneyPlanner = () => {
                                 variant="ghost" 
                                 size="sm" 
                                 className="h-7 w-7 p-0" 
-                                onClick={() => addItem(dayIndex, 'artForms')}
+                                onClick={() => addToList(dayIndex, 'artForms')}
                               >
                                 <Plus className="h-3 w-3" />
                               </Button>
@@ -720,14 +591,14 @@ const JourneyPlanner = () => {
                                 <Input
                                   placeholder="Add an art form or cultural activity"
                                   value={item}
-                                  onChange={(e) => updateItem(dayIndex, itemIndex, e.target.value, 'artForms')}
+                                  onChange={(e) => updateList(dayIndex, 'artForms', itemIndex, e.target.value)}
                                   className="text-sm h-8"
                                 />
                                 <Button 
                                   variant="ghost" 
                                   size="icon"
                                   className="h-8 w-8 p-0 text-red-400 hover:text-red-600"
-                                  onClick={() => removeItem(dayIndex, itemIndex, 'artForms')}
+                                  onClick={() => removeFromList(dayIndex, 'artForms', itemIndex)}
                                 >
                                   <Trash className="h-3 w-3" />
                                 </Button>
@@ -781,10 +652,10 @@ const JourneyPlanner = () => {
                   <div className="mt-6 pt-6 border-t">
                     <Button 
                       className="w-full mb-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
-                      onClick={() => setShowAIAssistant(true)}
+                      onClick={() => setShowAssistant(true)}
                     >
                       <Wand2 className="h-4 w-4 mr-2" />
-                      Generate with AI
+                      Fill in with the Trip Assistant
                     </Button>
                     
                     <h4 className="font-medium mb-3">Preview</h4>
@@ -842,11 +713,11 @@ const JourneyPlanner = () => {
         </div>
       </div>
       
-      {showAIAssistant && (
-        <PlannerAIAssistant
-          onClose={() => setShowAIAssistant(false)}
-          onComplete={handleAIComplete}
-          currentJourney={journeyData}
+      {showAssistant && (
+        <TripAssistant
+          onClose={() => setShowAssistant(false)}
+          onComplete={handleAssistantComplete}
+          currentPlan={journeyData}
         />
       )}
       

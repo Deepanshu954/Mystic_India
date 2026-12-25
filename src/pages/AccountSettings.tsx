@@ -53,7 +53,6 @@ const AccountSettings = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [profileImage, setProfileImage] = useState<string | null>(null);
-  const [imageFile, setImageFile] = useState<File | null>(null);
 
   // Redirect if not logged in
   React.useEffect(() => {
@@ -95,121 +94,34 @@ const AccountSettings = () => {
     },
   });
 
-  // Handle profile form submission
-  const onProfileSubmit = async (data: ProfileFormValues) => {
+  const save = (changes: Parameters<typeof updateProfile>[0], what: string) => {
     try {
-      // Create FormData for image upload if there's a new image
-      if (imageFile) {
-        // In a real app, this would upload the image to a server
-        // For now, we'll use a data URL for the demo
-        data.profilePicture = profileImage || user?.profilePicture;
-      }
-
-      const result = await updateProfile({
-        ...user,
-        name: data.name,
-        email: data.email,
-        bio: data.bio,
-        phone: data.phone,
-        profilePicture: data.profilePicture || user?.profilePicture,
-      });
-
-      if (result.success) {
-        toast({
-          title: "Profile Updated",
-          description: "Your profile has been updated successfully.",
-        });
-      } else {
-        toast({
-          title: "Update Failed",
-          description: result.message,
-          variant: "destructive",
-        });
-      }
+      updateProfile(changes);
+      toast({ title: `${what} updated`, description: "Your changes are saved in this browser." });
     } catch (error) {
+      // localStorage holds about 5 MB, which one large photo can fill.
+      console.error("Could not save the account:", error);
       toast({
-        title: "Error",
-        description: "An error occurred while updating your profile.",
+        title: "Not saved",
+        description: "This browser has no space left for the account. Try a smaller picture.",
         variant: "destructive",
       });
     }
   };
 
-  // Handle address form submission
-  const onAddressSubmit = async (data: AddressFormValues) => {
-    try {
-      const result = await updateProfile({
-        ...user,
-        address: {
-          ...user?.address,
-          street: data.street,
-          city: data.city,
-          state: data.state,
-          zipCode: data.zipCode,
-        },
-      });
+  const onProfileSubmit = ({ name, email, bio = "", phone = "" }: ProfileFormValues) =>
+    save({ name, email, bio, phone, ...(profileImage && { profilePicture: profileImage }) }, "Profile");
 
-      if (result.success) {
-        toast({
-          title: "Address Updated",
-          description: "Your address has been updated successfully.",
-        });
-      } else {
-        toast({
-          title: "Update Failed",
-          description: result.message,
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "An error occurred while updating your address.",
-        variant: "destructive",
-      });
-    }
-  };
+  const onAddressSubmit = ({ street = "", city = "", state = "", zipCode = "" }: AddressFormValues) =>
+    save({ address: { street, city, state, zipCode } }, "Address");
 
-  // Handle preferences form submission
-  const onPreferencesSubmit = async (data: PreferencesFormValues) => {
-    try {
-      const result = await updateProfile({
-        ...user,
-        preferences: {
-          ...user?.preferences,
-          notifications: data.notifications,
-          newsletter: data.newsletter,
-          travelAlerts: data.travelAlerts,
-        },
-      });
-
-      if (result.success) {
-        toast({
-          title: "Preferences Updated",
-          description: "Your preferences have been updated successfully.",
-        });
-      } else {
-        toast({
-          title: "Update Failed",
-          description: result.message,
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "An error occurred while updating your preferences.",
-        variant: "destructive",
-      });
-    }
-  };
+  const onPreferencesSubmit = ({ notifications, newsletter, travelAlerts }: PreferencesFormValues) =>
+    save({ preferences: { notifications, newsletter, travelAlerts } }, "Preferences");
 
   // Handle image upload
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setImageFile(file);
-      
       // Create a preview URL for the image
       const reader = new FileReader();
       reader.onloadend = () => {

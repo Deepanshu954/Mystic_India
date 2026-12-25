@@ -1,14 +1,15 @@
 
 import React from 'react';
+import type { JourneyLike } from '@/types';
 import { Clock } from 'lucide-react';
 
 type JourneyTimelineProps = {
-  journey: any;
+  journey: JourneyLike;
 };
 
 const JourneyTimeline: React.FC<JourneyTimelineProps> = ({ journey }) => {
   // Generate timeline days based on journey duration
-  const durationDays = parseInt(journey.duration.split(' ')[0]);
+  const durationDays = parseInt(String(journey.duration), 10);
   
   const timelineItems = Array.from({ length: durationDays }, (_, index) => {
     const dayNumber = index + 1;

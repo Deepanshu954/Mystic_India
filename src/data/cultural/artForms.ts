@@ -8,7 +8,6 @@ export type ArtForm = {
   stateIds: string[];
   stateNames: string[];
   regionId: string;
-  regionName: string;
   image: string;
   description: string;
   history: {
@@ -19,167 +18,101 @@ export type ArtForm = {
   additionalImages?: string[];
 };
 
-// Map of region names to IDs
-const regionMap: Record<string, string> = {
-  "Northern India": "north-india",
-  "South India": "south-india",
-  "East India": "east-india",
-  "West India": "west-india",
-  "Central India": "central-india",
-  "Northeast India": "northeast-india"
-};
-
 // Create unique art forms with associated states
 export const artForms: ArtForm[] = [
   {
-    id: "kathputli",
-    name: "Kathputli",
+    ...getArtFormDetails("Kathputli"),
     stateIds: ["rajasthan", "delhi"],
     stateNames: ["Rajasthan", "Delhi"],
-    regionId: regionMap["Northern India"],
-    regionName: "Northern India",
-    ...getArtFormDetails("Kathputli")
+    regionId: "north-india"
   },
   {
-    id: "ghoomar",
-    name: "Ghoomar",
+    ...getArtFormDetails("Ghoomar"),
     stateIds: ["rajasthan"],
     stateNames: ["Rajasthan"],
-    regionId: regionMap["Northern India"],
-    regionName: "Northern India",
-    ...getArtFormDetails("Ghoomar")
+    regionId: "north-india"
   },
   {
-    id: "kalbeliya",
-    name: "Kalbeliya",
+    ...getArtFormDetails("Kalbeliya"),
     stateIds: ["rajasthan"],
     stateNames: ["Rajasthan"],
-    regionId: regionMap["Northern India"],
-    regionName: "Northern India",
-    ...getArtFormDetails("Kalbeliya")
+    regionId: "north-india"
   },
   {
-    id: "kathakali",
-    name: "Kathakali",
+    ...getArtFormDetails("Kathakali"),
     stateIds: ["kerala"],
     stateNames: ["Kerala"],
-    regionId: regionMap["South India"],
-    regionName: "South India",
-    ...getArtFormDetails("Kathakali")
+    regionId: "south-india"
   },
   {
-    id: "mohiniyattam",
-    name: "Mohiniyattam",
+    ...getArtFormDetails("Mohiniyattam"),
     stateIds: ["kerala"],
     stateNames: ["Kerala"],
-    regionId: regionMap["South India"],
-    regionName: "South India",
-    ...getArtFormDetails("Mohiniyattam")
+    regionId: "south-india"
   },
   {
-    id: "kalaripayattu",
-    name: "Kalaripayattu",
+    ...getArtFormDetails("Kalaripayattu"),
     stateIds: ["kerala"],
     stateNames: ["Kerala"],
-    regionId: regionMap["South India"],
-    regionName: "South India",
-    ...getArtFormDetails("Kalaripayattu")
+    regionId: "south-india"
   },
   {
-    id: "bharatanatyam",
-    name: "Bharatanatyam",
+    ...getArtFormDetails("Bharatanatyam"),
     stateIds: ["tamil-nadu", "karnataka"],
     stateNames: ["Tamil Nadu", "Karnataka"],
-    regionId: regionMap["South India"],
-    regionName: "South India",
-    ...getArtFormDetails("Bharatanatyam")
+    regionId: "south-india"
   },
   {
-    id: "carnatic-music",
-    name: "Carnatic Music",
+    ...getArtFormDetails("Carnatic Music"),
     stateIds: ["tamil-nadu", "karnataka", "kerala", "andhra-pradesh"],
     stateNames: ["Tamil Nadu", "Karnataka", "Kerala", "Andhra Pradesh"],
-    regionId: regionMap["South India"],
-    regionName: "South India",
-    ...getArtFormDetails("Carnatic Music")
+    regionId: "south-india"
   },
   {
-    id: "tanjore-paintings",
-    name: "Tanjore Paintings",
+    ...getArtFormDetails("Tanjore Paintings"),
     stateIds: ["tamil-nadu"],
     stateNames: ["Tamil Nadu"],
-    regionId: regionMap["South India"],
-    regionName: "South India",
-    ...getArtFormDetails("Tanjore Paintings")
+    regionId: "south-india"
   },
   {
-    id: "nati-dance",
-    name: "Nati Dance",
+    ...getArtFormDetails("Nati Dance"),
     stateIds: ["himachal-pradesh"],
     stateNames: ["Himachal Pradesh"],
-    regionId: regionMap["Northern India"],
-    regionName: "Northern India",
-    ...getArtFormDetails("Nati Dance")
+    regionId: "north-india"
   },
   {
-    id: "thangka-paintings",
-    name: "Thangka Paintings",
+    ...getArtFormDetails("Thangka Paintings"),
     stateIds: ["himachal-pradesh", "ladakh", "sikkim"],
     stateNames: ["Himachal Pradesh", "Ladakh", "Sikkim"],
-    regionId: regionMap["Northern India"],
-    regionName: "Northern India",
-    ...getArtFormDetails("Thangka Paintings")
+    regionId: "north-india"
   },
   {
-    id: "chamba-rumal",
-    name: "Chamba Rumal",
+    ...getArtFormDetails("Chamba Rumal"),
     stateIds: ["himachal-pradesh"],
     stateNames: ["Himachal Pradesh"],
-    regionId: regionMap["Northern India"],
-    regionName: "Northern India",
-    ...getArtFormDetails("Chamba Rumal")
+    regionId: "north-india"
   },
   {
-    id: "fado-music",
-    name: "Fado Music",
+    ...getArtFormDetails("Fado Music"),
     stateIds: ["goa"],
     stateNames: ["Goa"],
-    regionId: regionMap["West India"],
-    regionName: "West India",
-    ...getArtFormDetails("Fado Music")
+    regionId: "west-india"
   },
   {
-    id: "goan-carnival",
-    name: "Goan Carnival",
+    ...getArtFormDetails("Goan Carnival"),
     stateIds: ["goa"],
     stateNames: ["Goa"],
-    regionId: regionMap["West India"],
-    regionName: "West India",
-    ...getArtFormDetails("Goan Carnival")
+    regionId: "west-india"
   },
   {
-    id: "traditional-pottery",
-    name: "Traditional Pottery",
+    ...getArtFormDetails("Traditional Pottery"),
     stateIds: ["gujarat", "rajasthan", "uttar-pradesh", "west-bengal", "tamil-nadu"],
     stateNames: ["Gujarat", "Rajasthan", "Uttar Pradesh", "West Bengal", "Tamil Nadu"],
-    regionId: "all-india",
-    regionName: "All India",
-    ...getArtFormDetails("Traditional Pottery")
+    regionId: "all-india"
   }
 ];
-
-// Function to get artforms by region
-export const getArtFormsByRegion = (regionId: string): ArtForm[] => {
-  if (regionId === 'all') return artForms;
-  return artForms.filter(art => art.regionId === regionId);
-};
 
 // Function to get artforms by state
 export const getArtFormsByState = (stateId: string): ArtForm[] => {
   return artForms.filter(art => art.stateIds.includes(stateId));
-};
-
-// Function to get a specific artform by ID
-export const getArtFormById = (id: string): ArtForm | undefined => {
-  return artForms.find(art => art.id === id);
 };

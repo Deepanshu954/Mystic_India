@@ -4,7 +4,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import ScrollReveal from '@/components/ui/ScrollReveal';
-import { Calendar, Map, Navigation, Star, ArrowLeft, Clock, Activity, Route, Edit, Share2 } from 'lucide-react';
+import { Calendar, Map, Star, ArrowLeft, Clock, Activity, Route, Edit, Share2 } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import JourneyTimeline from '@/components/journey/JourneyTimeline';
 import JourneyActivities from '@/components/journey/JourneyActivities';
@@ -15,10 +15,11 @@ import JourneyViewer from '@/components/journey/JourneyViewer';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { stateData } from '@/data/stateData';
+import type { JourneyLike } from '@/types';
 
 const JourneyDetail = () => {
   const { journeyId } = useParams<{ journeyId: string }>();
-  const [journey, setJourney] = useState<any | null>(null);
+  const [journey, setJourney] = useState<JourneyLike | null>(null);
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -27,20 +28,10 @@ const JourneyDetail = () => {
     window.scrollTo(0, 0);
     
     // First try to find journey in user trips
-    if (journeyId && user && user.trips) {
-      const userJourney = user.trips.find((trip: any) => trip.id === parseInt(journeyId));
-      if (userJourney) {
-        // If we found a user journey, use it
-        setJourney({
-          ...userJourney,
-          title: userJourney.title || userJourney.destination,
-          location: userJourney.location || userJourney.destination,
-          description: userJourney.description || `Your personal journey to ${userJourney.destination}.`,
-          rating: userJourney.rating || "5.0",
-          duration: userJourney.duration || 3
-        });
-        return;
-      }
+    const ownTrip = user?.trips.find((trip) => trip.id === Number(journeyId));
+    if (ownTrip) {
+      setJourney(ownTrip);
+      return;
     }
     
     // If not found in user trips, look in predefined journeys
@@ -61,18 +52,10 @@ const JourneyDetail = () => {
     );
   }
 
-  // Helper to find state info for the journey destination
-  const getStateInfo = () => {
-    if (!journey.destination) return null;
-    return stateData.find(state => 
-      state.name.toLowerCase() === journey.destination.toLowerCase()
-    );
-  };
+  const stateInfo = stateData.find((state) => state.name === journey.destination);
 
-  const stateInfo = getStateInfo();
-
-  // If this is a user-created journey, use enhanced JourneyViewer component
-  if (user && user.trips && user.trips.find((trip: any) => trip.id === parseInt(journeyId || '0'))) {
+  // If this is a user-created journey, show its day-by-day plan
+  if (journey.itinerary) {
     return (
       <>
         <Navbar />
@@ -154,7 +137,7 @@ const JourneyDetail = () => {
               </div>
             </div>
             
-            <JourneyViewer journey={journey} enhanced={true} />
+            <JourneyViewer journey={journey} />
           </div>
         </main>
         <Footer />

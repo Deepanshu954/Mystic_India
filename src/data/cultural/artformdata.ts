@@ -1,5 +1,4 @@
 // Art forms detailed information with descriptions, history and images
-import { stateData } from "../stateData";
 
 // Map of state IDs to specific art form details
 export type ArtFormDetails = {

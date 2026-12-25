@@ -24,14 +24,3 @@ export const heritageSites: HeritageSite[] = stateData.flatMap(state =>
     image: site.image || defaultHeritageSiteImage
   })) || []
 );
-
-// Function to get heritage sites by state
-export const getHeritageSitesByState = (stateId: string): HeritageSite[] => {
-  if (stateId === 'all') return heritageSites;
-  return heritageSites.filter(site => site.stateId === stateId);
-};
-
-// Function to get a specific heritage site by name and state
-export const getHeritageSiteByNameAndState = (name: string, stateId: string): HeritageSite | undefined => {
-  return heritageSites.find(site => site.name === name && site.stateId === stateId);
-};

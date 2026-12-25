@@ -6,7 +6,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { MapPin, Users, Calendar, ArrowRight, Globe, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 import { stateData } from '@/data/stateData';
-import { regions, getStateRegion } from '@/data/cultural';
+import { regions, getStateRegion } from '@/data/cultural/regions';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import ContentSkeleton, { CardSkeleton } from '../ui/content-skeleton';
 import StateCard from '../StateCard';

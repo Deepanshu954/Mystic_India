@@ -60,8 +60,5 @@ export const getStateRegion = (stateId: string): string => {
   return "";
 };
 
-// Get all states from a specific region
-export const getStatesInRegion = (regionId: string): string[] => {
-  const region = regions.find(r => r.id === regionId);
-  return region ? region.states : [];
-};
+export const getRegionName = (regionId: string): string =>
+  regions.find((region) => region.id === regionId)?.name ?? "All India";

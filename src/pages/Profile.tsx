@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { useAuth } from '@/context/AuthContext';
 import { 
   UserCircle, LogOut, Calendar, MapPin, Package, ChevronRight, 
-  Edit, Mail, Phone, Plus, Trash, Clock, Star, Heart 
+  Edit, Phone, Plus, Trash, Clock, Star, Heart 
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { stateData } from '@/data/stateData';
 
 const Profile = () => {
-  const { user, logout, deleteTrip } = useAuth();
+  const { user, logOut, deleteTrip } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [confirmDeleteDialogOpen, setConfirmDeleteDialogOpen] = useState(false);
@@ -33,15 +33,13 @@ const Profile = () => {
   }
 
   // Get saved states data from stateData using user.savedStates
-  const savedStates = user.savedStates 
-    ? stateData.filter(state => user.savedStates.includes(state.id)) 
-    : [];
+  const savedStates = stateData.filter(state => user.savedStates.includes(state.id));
 
   // Get recent activities from user data
-  const recentActivities = user.recentActivities || [];
+  const recentActivities = user.recentActivities;
 
   const handleLogout = () => {
-    logout();
+    logOut();
     toast({
       title: "Logged Out",
       description: "You have been successfully logged out",
@@ -53,25 +51,16 @@ const Profile = () => {
     navigate('/journey-planner');
   };
 
-  const handleDeleteTrip = async () => {
+  const handleDeleteTrip = () => {
     if (tripToDelete === null) return;
     
-    const result = await deleteTrip(tripToDelete);
-    
-    if (result.success) {
-      toast({
-        title: "Trip Deleted",
-        description: "Your trip has been deleted",
-      });
-      setConfirmDeleteDialogOpen(false);
-      setTripToDelete(null);
-    } else {
-      toast({
-        title: "Error",
-        description: result.message,
-        variant: "destructive"
-      });
-    }
+    deleteTrip(tripToDelete);
+    toast({
+      title: "Trip Deleted",
+      description: "Your trip has been deleted",
+    });
+    setConfirmDeleteDialogOpen(false);
+    setTripToDelete(null);
   };
 
   return (
@@ -124,12 +113,6 @@ const Profile = () => {
                   )}
                 </div>
                 
-                {user.provider && (
-                  <div className="inline-flex items-center gap-2 mt-2 bg-violet-900/30 px-3 py-1 rounded-full text-violet-300 text-sm">
-                    <span>Signed in with {user.provider}</span>
-                  </div>
-                )}
-                
                 <div className="mt-4 flex flex-wrap gap-4 justify-center md:justify-start">
                   <Button
                     variant="outline"
@@ -168,7 +151,7 @@ const Profile = () => {
             
             {user.trips && user.trips.length > 0 ? (
               <div className="space-y-4">
-                {user.trips.map((trip: any) => (
+                {user.trips.map((trip) => (
                   <motion.div
                     key={trip.id}
                     whileHover={{ scale: 1.02 }}
@@ -316,11 +299,11 @@ const Profile = () => {
               
               {recentActivities.length > 0 ? (
                 <div className="space-y-4">
-                  {recentActivities.map((activity: any) => (
+                  {recentActivities.map((activity) => (
                     <div key={activity.id} className="flex items-start space-x-3">
                       <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        {activity.type === 'login' && <UserCircle className="h-4 w-4 text-primary" />}
-                        {activity.type === 'view' && <MapPin className="h-4 w-4 text-emerald-400" />}
+                        {(activity.type === 'login' || activity.type === 'signup') && <UserCircle className="h-4 w-4 text-primary" />}
+                        {activity.type === 'trip_updated' && <MapPin className="h-4 w-4 text-emerald-400" />}
                         {activity.type === 'trip_added' && <Plus className="h-4 w-4 text-blue-400" />}
                         {activity.type === 'trip_deleted' && <Trash className="h-4 w-4 text-rose-400" />}
                       </div>

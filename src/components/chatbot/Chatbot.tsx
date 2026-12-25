@@ -1,190 +1,127 @@
-// src/components/chatbot/Chatbot.tsx
+import React, { useEffect, useRef, useState } from 'react';
+import { Bot, SendHorizontal, X } from 'lucide-react';
+import { askGuide, type ChatMessage } from '@/lib/chat';
 
-import React, { useState, useEffect, useRef } from "react";
-import { FaRobot } from "react-icons/fa";
-import { SendHorizontal } from "lucide-react";
+const WELCOME: ChatMessage = {
+  id: 0,
+  role: 'assistant',
+  content:
+    "Namaste! I'm your Mystic India Guide. 🌟\n• Ask me about Indian culture\n• Discover destinations\n• Learn about festivals\n• Plan your journey!",
+};
 
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-const MODEL_NAME = "gemini-1.5-flash";
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent`;
-
-interface Message {
-  role: "user" | "assistant";
-  content: string;
-  timestamp?: Date;
-  id?: string;
+interface ChatbotProps {
+  isOpen: boolean;
+  onToggle: () => void;
 }
 
-const Chatbot: React.FC = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: "assistant",
-      content:
-        "Namaste! I'm your Mystic India Guide. 🌟\n• Ask me about Indian culture\n• Discover destinations\n• Know about festivals\n• Plan your journey!",
-      timestamp: new Date(),
-      id: "welcome",
-    },
-  ]);
-  const [input, setInput] = useState("");
+const Chatbot: React.FC<ChatbotProps> = ({ isOpen, onToggle }) => {
+  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME]);
+  const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, loading]);
 
-  const toggleChat = () => setIsOpen((prev) => !prev);
+  useEffect(() => {
+    if (isOpen) {
+      inputRef.current?.focus();
+    }
+  }, [isOpen]);
 
-  const generateGeminiResponse = async (
-    prompt: string,
-    chatHistory: Message[]
-  ): Promise<string> => {
-    if (!API_KEY) throw new Error("API Key missing!");
-
-    const contents = [
-      {
-        role: "user",
-        parts: [
-          { text: "You are a helpful travel guide for India. Always answer in short bullet points, with each bullet on a new line." },
-        ],
-      },
-      ...chatHistory.map((msg) => ({
-        role: msg.role === "assistant" ? "model" : "user",
-        parts: [{ text: msg.content }],
-      })),
-      { role: "user", parts: [{ text: prompt }] },
-    ];
-
-    const resp = await fetch(`${API_URL}?key=${API_KEY}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents,
-        generationConfig: { temperature: 0.6, maxOutputTokens: 600 },
-      }),
-    });
-
-    if (!resp.ok) throw new Error(`API error: ${resp.status}`);
-    const data = await resp.json();
-    const txt = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!txt) throw new Error("Unexpected Gemini API response.");
-
-    return formatResponseAsBullets(txt);
-  };
-
-  const formatResponseAsBullets = (text: string): string => {
-    const lines = text.split("\n").map((line) => line.trim()).filter(Boolean);
-    return lines.map((line) => `• ${line.replace(/^[-•]/, "").trim()}`).join("\n");
-  };
-
-  const handleSend = async () => {
-    const trimmed = input.trim();
-    if (!API_KEY) {
-      setError("Missing API Key!");
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const content = input.trim();
+    if (!content || loading) {
       return;
     }
-    if (!trimmed || loading) return;
 
-    const userMsg: Message = { id: Date.now().toString(), role: "user", content: trimmed, timestamp: new Date() };
-    setMessages((prev) => [...prev, userMsg]);
-    setInput("");
+    const conversation: ChatMessage[] = [...messages, { id: messages.length, role: 'user', content }];
+    setMessages(conversation);
+    setInput('');
+    setFailed(false);
     setLoading(true);
-    setError(null);
-
     try {
-      const botText = await generateGeminiResponse(trimmed, messages.slice(-10));
-      const botMsg: Message = { id: (Date.now() + 1).toString(), role: "assistant", content: botText, timestamp: new Date() };
-      setMessages((prev) => [...prev, botMsg]);
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : "Unknown error";
-      setError(msg);
+      const reply = await askGuide(conversation);
+      setMessages([...conversation, { id: conversation.length, role: 'assistant', content: reply }]);
+    } catch (error) {
+      console.error('Chat failed:', error);
+      // Take the question back into the input box, so it can be sent again.
+      setMessages(messages);
+      setInput(content);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !loading && input.trim()) {
-      e.preventDefault();
-      handleSend();
-    }
-  };
-
   return (
     <>
-      {/* Floating Robot Button */}
-      <div className="fixed bottom-5 right-5 z-50">
-        <button
-          onClick={toggleChat}
-          className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-full p-4 shadow-lg transition-transform hover:scale-110"
-          aria-label="Open Mystic India Chatbot"
-        >
-          <FaRobot size={24} />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={onToggle}
+        className="fixed bottom-5 right-5 z-50 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-full p-4 shadow-lg transition-transform hover:scale-110"
+        aria-label={isOpen ? 'Close the Mystic India Guide' : 'Open the Mystic India Guide'}
+        aria-expanded={isOpen}
+      >
+        <Bot size={24} />
+      </button>
 
-      {/* Chat Window */}
       {isOpen && (
-        <div
-          className="fixed bottom-24 right-5 z-50 w-[360px] h-[60vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl border border-white/20 backdrop-blur-md bg-white/20"
-          style={{
-            backgroundImage: "url('https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwzNjUyOXwwfDF8c2VhcmNofDJ8fGluZGlhbnxlbnwwfHx8fDE2OTI3NTY5NzE&ixlib=rb-4.0.3&q=80&w=1080')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundBlendMode : "soft-light",
-          }}
+        <section
+          aria-label="Mystic India Guide"
+          className="fixed bottom-24 right-5 z-50 w-[min(360px,calc(100vw-2.5rem))] h-[60vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl border border-white/20 bg-gray-900"
         >
-          
-          {/* Header */}
-          <div className="flex items-center justify-between px-5 py-3 bg-gradient-to-r from-indigo-700 to-purple-700 text-white">
+          <header className="flex items-center justify-between px-5 py-3 bg-gradient-to-r from-indigo-700 to-purple-700 text-white">
             <h2 className="text-lg font-semibold">Mystic India Guide</h2>
-            <button onClick={toggleChat} className="hover:text-gray-300">✕</button>
-          </div>
+            <button type="button" onClick={onToggle} className="hover:text-gray-300" aria-label="Close">
+              <X size={18} />
+            </button>
+          </header>
 
-          {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3">
-            {messages.map((m) => (
+          <div className="flex-1 overflow-y-auto p-4 space-y-3" aria-live="polite">
+            {messages.map((message) => (
               <div
-                key={m.id}
-                className={`whitespace-pre-line px-4 py-2 rounded-xl max-w-[80%] text-sm ${
-                  m.role === "user"
-                    ? "bg-indigo-600 text-white self-end ml-auto"
-                    : "bg-gray-900/70 text-white self-start mr-auto"
+                key={message.id}
+                className={`whitespace-pre-line px-4 py-2 rounded-xl max-w-[80%] w-fit text-sm text-white ${
+                  message.role === 'user' ? 'bg-indigo-600 ml-auto' : 'bg-gray-700'
                 }`}
               >
-                {m.content}
+                {message.content}
               </div>
             ))}
-            {loading && (
-              <div className="px-4 py-2 rounded-xl bg-gray-900/70 text-white w-fit animate-pulse">
-                Typing...
-              </div>
+            {loading && <div className="px-4 py-2 rounded-xl bg-gray-700 text-white w-fit animate-pulse">Typing...</div>}
+            {failed && (
+              <p role="alert" className="text-sm text-red-300">
+                The guide cannot answer right now. Please try again in a moment.
+              </p>
             )}
-            <div ref={messagesEndRef} />
+            <div ref={endRef} />
           </div>
 
-          {/* Input Box */}
-          <div className="flex items-center gap-2 p-4 border-t border-gray-600 bg-black/40">
+          <form onSubmit={handleSubmit} className="flex items-center gap-2 p-4 border-t border-gray-700 bg-black/40">
             <input
-              type="text"
+              ref={inputRef}
               value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyPress}
+              onChange={(event) => setInput(event.target.value)}
               placeholder="Ask me about India..."
-              className="flex-1 px-4 py-2 rounded-full bg-gray-800 text-white focus:outline-none"
-              disabled={loading || !API_KEY}
+              aria-label="Your question"
+              maxLength={500}
+              className="flex-1 min-w-0 px-4 py-2 rounded-full bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <button
-              onClick={handleSend}
+              type="submit"
               disabled={loading || !input.trim()}
-              className="p-2 rounded-full bg-indigo-600 hover:bg-indigo-700"
+              aria-label="Send"
+              className="p-2 rounded-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50"
             >
               <SendHorizontal className="w-5 h-5 text-white" />
             </button>
-          </div>
-        </div>
+          </form>
+        </section>
       )}
     </>
   );
